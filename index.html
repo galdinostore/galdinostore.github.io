@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Norva Imports · Retorno Mercado Livre</title>
+<style>
+  :root {
+    --navy: #0B1F3A;
+    --navy-2: #13294B;
+    --white: #FFFFFF;
+    --muted: #5B6B82;
+    --line: #DDE3EC;
+    --red: #D62828;
+    --ok: #1E7F4F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--navy);
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  .top {
+    background: var(--navy-2);
+    color: var(--white);
+    padding: 20px 24px;
+    border-bottom: 4px solid var(--red);
+  }
+  .brand { font-weight: 800; letter-spacing: .5px; font-size: 20px; }
+  .brand span { color: var(--red); }
+  .sub { opacity: .8; font-size: 13px; margin-top: 4px; }
+  .body { padding: 24px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 0 0 14px; line-height: 1.5; color: var(--muted); font-size: 15px; }
+  .code-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #F4F6FA;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 15px;
+    word-break: break-all;
+    color: var(--navy);
+    margin-bottom: 14px;
+    user-select: all;
+  }
+  button {
+    background: var(--red);
+    color: var(--white);
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:active { transform: translateY(1px); }
+  .note {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--navy);
+    background: #F4F6FA;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .ok { color: var(--ok); }
+  .err { color: var(--red); }
+  .hidden { display: none; }
+  footer { padding: 14px 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="top">
+      <div class="brand">NORVA <span>IMPORTS</span></div>
+      <div class="sub">Integração de uso pessoal com a API do Mercado Livre</div>
+    </div>
+
+    <div class="body">
+      <!-- Código recebido -->
+      <section id="view-code" class="hidden">
+        <h1 class="ok">Autorização concluída</h1>
+        <p>Copie o código abaixo e cole no script de autorização no seu computador.</p>
+        <div id="code" class="code-box"></div>
+        <button id="copy" type="button">Copiar código</button>
+        <div class="note">
+          Esse código vale por poucos minutos e só pode ser usado uma vez.
+          Se expirar, é só autorizar de novo no Mercado Livre.
+          Não envie este código por chat nem por e-mail.
+        </div>
+      </section>
+
+      <!-- Erro -->
+      <section id="view-error" class="hidden">
+        <h1 class="err">A autorização não foi concluída</h1>
+        <p id="error-text"></p>
+        <p>Tente autorizar de novo. Se o erro continuar, confira se você entrou com a conta principal (não colaboradora) e se o endereço de retorno cadastrado no app é exatamente este.</p>
+      </section>
+
+      <!-- Sem parâmetros -->
+      <section id="view-empty">
+        <h1>Página de retorno da autorização</h1>
+        <p>Esta página recebe o retorno de autorização do aplicativo de uso pessoal da Norva Imports, que cria e atualiza os anúncios da própria loja pela API oficial do Mercado Livre.</p>
+        <p>Nenhum código de autorização foi recebido agora.</p>
+      </section>
+    </div>
+
+    <footer>Norva Imports · Esta página não guarda nem envia nenhum dado.</footer>
+  </main>
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code");
+  var error = params.get("error");
+  var errorDesc = params.get("error_description");
+
+  function show(id) {
+    ["view-code", "view-error", "view-empty"].forEach(function (v) {
+      document.getElementById(v).classList.toggle("hidden", v !== id);
+    });
+  }
+
+  if (code) {
+    document.getElementById("code").textContent = code;
+    show("view-code");
+  } else if (error) {
+    document.getElementById("error-text").textContent =
+      "Mensagem do Mercado Livre: " + (errorDesc || error);
+    show("view-error");
+  }
+
+  // Tira o código da barra de endereço e do histórico do navegador
+  if (code || error) {
+    try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+  }
+
+  var btn = document.getElementById("copy");
+  btn.addEventListener("click", function () {
+    var text = document.getElementById("code").textContent;
+    function done() {
+      btn.textContent = "Copiado!";
+      setTimeout(function () { btn.textContent = "Copiar código"; }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(document.getElementById("code"));
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try { document.execCommand("copy"); done(); } catch (e) {}
+    }
+  });
+})();
+</script>
+</body>
+</html>
